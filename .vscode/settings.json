@@ -1,0 +1,13 @@
+{
+    "terminal.integrated.env.windows": {
+        "PYTHONPATH": "F:\\mohongyi-thesis\\code\\PharmReg-TermMining\\src"
+    },
+    "terminal.integrated.env.linux": {
+        "PYTHONPATH": "/home/houfengzhen/mohongyi/PharmReg-TermMining/src"
+        // "PYTHONPATH": "/home/houfengzhen/mohongyi/01-PharmReg-TerMining/src"
+    },
+    "terminal.integrated.env.osx": {
+        "PYTHONPATH": "/path/to/your/project"
+    },
+    "python.languageServer": "None"
+}
