@@ -79,8 +79,8 @@ class QwenTrainer:
         pred_set = set(preds)
         label_set = set(labels)
         TP = len(pred_set & label_set)
-        FP = len(pred_set - label_set)  # 被错误地标记为术语
-        FN = len(label_set - pred_set)  # 未能识别出的真正术语
+        FP = len(pred_set - label_set)  
+        FN = len(label_set - pred_set) 
         print(f"TP:{TP},FP:{FP},FN:{FN}")
         P = TP / (TP + FP)
         R = TP / (TP + FN)
@@ -185,7 +185,13 @@ def data_process_func(row, tokenizer, max_length, prompt_info: dict):
 def parse_args():
     parser = argparse.ArgumentParser()
     parser.add_argument('--model_name_or_path', type=str, required=True, help='模型名称或路径')
-    parser.add_argument('--dataset_dir')
+    parser.add_argument('--dataset_dir', type=str, required=True, help='数据集文件夹')
+    parser.add_argument('--output_dir', type=str, default='./outputs', help='保存路径')
+    parser.add_argument('--num_train_epochs', type=int, default=3, help='训练轮数')
+    parser.add_argument('--per_device_train_batch_size', type=int, default=8, help='训练批次大小')
+    parser.add_argument('--learning_rate', type=float, default=5e-5, help='学习率')
+    parser.add_argument('--max_length', type=int, default=1024, help='最大长度')
+    return parser.parse_args()
 
     
 
@@ -193,17 +199,19 @@ def parse_args():
 if __name__ == "__main__":
     from config.my_config_parser import MyConfigParser
     my_config = MyConfigParser()
+
+    args = parse_args()
     
     # 初始化QwenTrainer
     qwen_trainer = QwenTrainer(
-        model_name_or_path=os.path.join(my_config.get_root_dir(), "model_cache/qwen/Qwen2.5-7B-Instruct"), 
-        dataset_dir=os.path.join(my_config.get_root_dir(), "data/datasets"), 
+        model_name_or_path=args.model_name_or_path), 
+        dataset_dir=args.dataset_dir, 
         train_name="train.xlsx",       
         valid_name="valid.xlsx",      
-        output_dir=os.path.join(my_config.get_root_dir(), "model_cache/checkpoints"),
-        num_train_epochs=1,
-        per_device_train_batch_size=4,
-        max_length=1024,
+        output_dir=args.output_dir,
+        num_train_epochs=args.num_train_epochs,
+        per_device_train_batch_size=args.per_device_train_batch_size,
+        max_length=args.max_length,
         prompt_info = {
             "system_prompt": my_config.get_extract_prompt('system_prompt'), 
             "user_prompt": my_config.get_extract_prompt('user_prompt')
