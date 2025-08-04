@@ -13,6 +13,7 @@ from collections import defaultdict
 import os
 import re
 import time
+import argparse
 
 
 def calculate_score(candidate_terms: list, save_path: str, domain_path: str=""):
@@ -166,9 +167,6 @@ def filter_terms(scores_df: pd.DataFrame, truncate_ratio: float=0.4, domain_thre
     filtered_df = pd.DataFrame(sorted_scores, columns=["term_name", "score"])
     filtered_df.to_excel(r"/home/mohongyi/00-proj/pharmreg-terminology-extract/data/outputs/术语筛选/filtered.xlsx", index=False)
     print(f"筛选完成")
-    exit()
-
-
     
     # 计算候选术语综合得分
     scores = calculate_score(candidates, domain_path=domain_path, save_path=r"F:\mohongyi-thesis\code\pharmreg-terminology-extract\data\outputs\术语筛选\测试\tf-idf.xlsx")
@@ -180,17 +178,21 @@ def filter_terms(scores_df: pd.DataFrame, truncate_ratio: float=0.4, domain_thre
     filtered_df = pd.DataFrame(sorted_scores, columns=["term_name", "score"])
     filtered_df.to_excel(r"/home/mohongyi/00-proj/pharmreg-terminology-extract/data/outputs/术语筛选/filtered.xlsx", index=False)
     print(f"筛选耗时：{time.time() - cal_time:.2f}s")
+
+def get_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--candidates_path', type=str, required=True, help='候选术语文件路径')
+    parser.add_argument('--domain_path', type=str, required=True, help='术语领域得分文件路径')
+    return parser.parse_args()
     
 
 if __name__ == "__main__":
-    # 测试筛选方法
-    method_eval(scores=scores, regex_path=regex_path)
-    exit()
-
+    # # 测试筛选方法
+    # method_eval(scores=scores, regex_path=regex_path)
     # 筛选整个候选术语库
-    candidates = pd.read_excel(r"/home/mohongyi/00-proj/pharmreg-terminology-extract/data/outputs/术语筛选/测试/candidates.xlsx")["term_name"].tolist()
-    domain_path = r"/home/mohongyi/00-proj/pharmreg-terminology-extract/data/outputs/术语筛选/测试/domain.xlsx"
-    scores = calculate_score(candidates, domain_path=domain_path, save_path='scores.xlsx')
+    args = get_args()
+    candidates = pd.read_excel(args.candidates_path)["term_name"].tolist()
+    scores = calculate_score(candidates, domain_path=args.domain_path, save_path='scores.xlsx')
     do_filter(scores=scores, methods=["domain-score", "custom-score", "pos-score"], truncate_ratio=0.4, domain_threshold=4, save_path='filtered.xlsx')
 
 

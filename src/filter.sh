@@ -11,4 +11,7 @@ mkdir -p "$ROOT_DIR/data/outputs/$OUTPUT_DIR"
 CURRENT_TIME=$(date +"%Y-%m-%d-%H-%M-%S")
 
 # 使用变量拼接路径
-nohup /home/mohongyi/miniconda3/envs/mhy-lf/bin/python -u "$ROOT_DIR/src/$PY_NAME" > "$ROOT_DIR/data/outputs/$OUTPUT_DIR/删除不规范_${CURRENT_TIME}.log" 2>&1 &
+nohup $ENV_PATH -u "$ROOT_DIR/src/filter_terms.py" \
+    --candidates_path "/home/mohongyi/00-proj/pharmreg-terminology-extract/data/outputs/术语筛选/测试/candidates.xlsx" \
+    --domain_path "/home/mohongyi/00-proj/pharmreg-terminology-extract/data/outputs/术语筛选/测试/domain.xlsx" \
+    --output_path "/home/mohongyi/00-proj/pharmreg-terminology-extract/data/outputs/术语筛选/删除不规范词/candidates.xlsx" > "$ROOT_DIR/data/outputs/$OUTPUT_DIR/删除不规范_${CURRENT_TIME}.log" 2>&1 &

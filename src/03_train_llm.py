@@ -1,3 +1,8 @@
+'''
+@author: mohy
+@Date: 2025-01-10
+'''
+
 from transformers import AutoTokenizer, AutoModelForCausalLM, Trainer, TrainingArguments, DataCollatorForSeq2Seq, EvalPrediction, TrainerCallback
 from datasets import Dataset, DatasetDict
 from peft import get_peft_model, PeftModel, LoraConfig, TaskType
@@ -22,6 +27,7 @@ class QwenTrainer:
         train_name,       # 训练集名称
         valid_name,       # 验证集名称
         output_dir="./results",
+        use_flash_attn2=True, # 是否使用flash attention 2
         num_train_epochs=3,
         per_device_train_batch_size=4,
         max_length=1024,
@@ -34,6 +40,7 @@ class QwenTrainer:
         self.train_path = os.path.join(self.dataset_dir, self.train_name)
         self.valid_path = os.path.join(self.dataset_dir, self.valid_name)
         self.output_dir = output_dir
+        self.attn_implementation = "flash_attention_2" if use_flash_attn2 else "eager"
         self.num_train_epochs = num_train_epochs
         self.per_device_train_batch_size = per_device_train_batch_size
         self.max_length = max_length
@@ -41,7 +48,7 @@ class QwenTrainer:
 
         # 加载预训练模型和分词器
         self.tokenizer = AutoTokenizer.from_pretrained(model_name_or_path, use_fast=False, trust_remote_code=True)
-        self.model = AutoModelForCausalLM.from_pretrained(model_name_or_path, device_map={"": "cuda:0"},low_cpu_mem_usage=True, torch_dtype=torch.bfloat16, use_cache = False)
+        self.model = AutoModelForCausalLM.from_pretrained(model_name_or_path, device_map={"": "cuda:0"},low_cpu_mem_usage=True, torch_dtype=torch.bfloat16, attn_implementation = self.attn_implementation, use_cache = False)
 
         # 加载本地数据集
         self.dataset = DatasetDict()
@@ -182,7 +189,7 @@ def data_process_func(row, tokenizer, max_length, prompt_info: dict):
         "labels": labels
     }
     
-def parse_args():
+def get_args():
     parser = argparse.ArgumentParser()
     parser.add_argument('--model_name_or_path', type=str, required=True, help='模型名称或路径')
     parser.add_argument('--dataset_dir', type=str, required=True, help='数据集文件夹')
@@ -191,6 +198,7 @@ def parse_args():
     parser.add_argument('--per_device_train_batch_size', type=int, default=8, help='训练批次大小')
     parser.add_argument('--learning_rate', type=float, default=5e-5, help='学习率')
     parser.add_argument('--max_length', type=int, default=1024, help='最大长度')
+    parser.add_argument('--use_flash_attn2', type=bool, default=True, help='是否使用flash attention 2')
     return parser.parse_args()
 
     
@@ -200,15 +208,16 @@ if __name__ == "__main__":
     from config.my_config_parser import MyConfigParser
     my_config = MyConfigParser()
 
-    args = parse_args()
+    args = get_args()
     
     # 初始化QwenTrainer
     qwen_trainer = QwenTrainer(
-        model_name_or_path=args.model_name_or_path), 
+        model_name_or_path=args.model_name_or_path, 
         dataset_dir=args.dataset_dir, 
         train_name="train.xlsx",       
         valid_name="valid.xlsx",      
         output_dir=args.output_dir,
+        use_flash_attn2=args.use_flash_attn2,
         num_train_epochs=args.num_train_epochs,
         per_device_train_batch_size=args.per_device_train_batch_size,
         max_length=args.max_length,

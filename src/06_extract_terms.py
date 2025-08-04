@@ -1,3 +1,8 @@
+'''
+@author: mohy
+@Date: 2025-01-10
+'''
+
 from common.db_mysql import DBMySQL
 from config.my_config_parser import MyConfigParser
 my_config = MyConfigParser()
@@ -12,21 +17,6 @@ import multiprocessing
 from concurrent.futures import ProcessPoolExecutor
 import argparse
 import time
-
-def parse_args():
-    """解析命令行参数"""
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--model_path', type=str, required=True,
-                      help='模型路径')
-    parser.add_argument('--adapter_path', type=str, default="",
-                      help='适配器路径')                 
-    parser.add_argument('--log_path', type=str, required=True, 
-                      help='日志文件完整路径')
-    parser.add_argument('--save_dir', type=str, required=True, 
-                      help='保存路径')
-    parser.add_argument('--num_process', type=int, default=2,
-                      help='进程数量')
-    return parser.parse_args()
 
 def init_client(model_path, adapter_path):
     """每个子进程独立初始化客户端"""
@@ -105,8 +95,6 @@ def predict(client, test_df, save_dir, chunk_id=None, batch_size=1):
 
     return pd.read_excel(temp_path) if os.path.exists(temp_path) else pd.DataFrame()
 
-
-
 def get_data():
     db = DBMySQL(my_config.get_mysql_connect_info())
     sql = f"""
@@ -169,6 +157,22 @@ def split_and_process(test_df, save_dir, num_chunks=2):
     print(f"处理完成，结果保存在 {os.path.join(save_dir, 'final_result.xlsx')}")
     return final_df
 
+def get_args():
+    """解析命令行参数"""
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--model_path', type=str, required=True,
+                      help='模型路径')
+    parser.add_argument('--adapter_path', type=str, default="",
+                      help='适配器路径')                 
+    parser.add_argument('--log_path', type=str, required=True, 
+                      help='日志文件完整路径')
+    parser.add_argument('--save_dir', type=str, required=True, 
+                      help='保存路径')
+    parser.add_argument('--num_process', type=int, default=2,
+                      help='进程数量')
+    return parser.parse_args()
+
+
 
 if __name__ == "__main__":
     start_time = time.time()
@@ -177,7 +181,7 @@ if __name__ == "__main__":
     os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
     # 解析参数
-    args = parse_args()
+    args = get_args()
     
     # 初始化全局日志
     logger = setup_logger(args.log_path)

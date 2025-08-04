@@ -6,7 +6,6 @@
 各个模型测试评估
 """
 
-
 from common.metrics import p_r_f1_metric
 from config.my_config_parser import MyConfigParser
 my_config = MyConfigParser()
@@ -161,7 +160,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description='模型测试评估')
     parser.add_argument('--test_data_path', type=str, default='./test.xlsx', help='测试数据路径', required=True)
     parser.add_argument('--save_dir', type=str, default='./outputs', help='保存路径', required=True)
-    parser.add_argument('--client_type', type=str, default='hf', help='大模型客户端类型，hf使用HuggingFaceClient，ollama使用OllamaClient，openai使用OpenAIClient', required=True)
+    parser.add_argument('--client_type', type=str, default='hf', help='大模型客户端类型，可选：hf，ollama，openai。hf使用HuggingFaceClient，ollama使用OllamaClient，openai使用OpenAIClient', required=True)
     parser.add_argument('--model_name_or_path', type=str, default='', help='模型名称或路径', required=True)
     parser.add_argument('--adapter_path', type=str, default='', help='适配器路径', required=False)
     parser.add_argument('--base_url', type=str, default='', help='ollama服务或api服务地址', required=False)

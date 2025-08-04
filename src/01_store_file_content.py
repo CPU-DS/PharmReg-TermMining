@@ -11,7 +11,7 @@ import re
 import pandas as pd
 import logging
 from config.my_config_parser import MyConfigParser
-my_config = MyConfigParser()
+import argparse
 
 class StorePipeline:
     
@@ -117,14 +117,22 @@ class StorePipeline:
          db.insert_bulk(table_name, df)
          db.close()
 
+def get_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--table_name', type=str, required=True, help='数据库表名称')
+    return parser.parse_args()
+
 
 if __name__ == "__main__":
+     my_config = MyConfigParser()
+     args = get_args()
+
      storepipe = StorePipeline()
      dir_path = os.path.join(my_config.get_root_dir(), "data/source_files")
      storepipe.nomalize_filename(dir_path)
      storepipe.document2txt(dir_path)
      df = storepipe.get_df(dir_path)
      connect_info = my_config.get_mysql_connect_info()
-     storepipe.store(connect_info, "files_test", df)
+     storepipe.store(connect_info, args.table_name, df)
 
 
