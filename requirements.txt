@@ -1,0 +1,5 @@
+jieba==0.42.1
+peft==0.12.0
+tenacity==9.0.0
+torch==2.6.0
+transformers==4.49.0
