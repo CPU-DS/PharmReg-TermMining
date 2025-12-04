@@ -1,6 +1,7 @@
 # PharmReg-TermMining
 
 > 《药品监管领域术语挖掘及知识图谱构建》论文代码及数据示例
+> [论文地址](https://link.cnki.net/urlid/31.2200.R.20251203.1804.001)
 
 ## 研究框架
 
